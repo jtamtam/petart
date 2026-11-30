@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* PetArt palette: warm gallery neutrals, ink text, one oxblood accent, a touch of gilt. */
+@theme {
+  --color-ivory: #faf7f2;
+  --color-parchment: #f2ece2;
+  --color-linen: #e6ddcf;
+  --color-ink: #1c1917;
+  --color-stone: #6b635a;
+  --color-accent: #7a2e2a;
+  --color-accent-dark: #5e211e;
+  --color-gilt: #b08d57;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html, body { background: var(--color-ivory); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.01em; }
+
+/* Shared building blocks so pages stay short (Tailwind v4 custom utilities). */
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-ink text-ivory hover:bg-accent; }
+@utility btn-secondary { @apply btn border border-ink/20 bg-white text-ink hover:border-ink; }
+@utility btn-link { @apply text-sm font-medium text-accent underline-offset-4 hover:underline; }
+@utility card { @apply rounded-2xl border border-linen bg-white; }
+@utility field-label { @apply mb-1 block text-sm font-medium text-ink; }
+@utility field-input { @apply w-full rounded-lg border border-linen bg-white px-3 py-2.5 text-ink outline-none focus:border-ink disabled:bg-parchment/50; }
+@utility field-error { @apply mt-1 text-sm text-accent; }
+@utility eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-gilt; }

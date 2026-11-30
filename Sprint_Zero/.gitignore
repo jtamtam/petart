@@ -1,0 +1,88 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Builds
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Claude Code local settings
+# Keep .claude/commands and .claude/agents committed — only ignore local overrides
+.claude/settings.local.json
+.claude/settings.json
+
+# Supabase local dev
+# Sprint Zero users bring their own hosted Supabase project.
+# If someone runs `supabase init` locally, ignore the generated state:
+.supabase/
+supabase/.branches/
+supabase/.temp/
+
+# Generated run artifacts
+# In the Sprint Zero template these were ignored. This repo is PetArt, the
+# product built by a Sprint Zero run, so server/, client/ and docs/ ARE committed.
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing
+coverage/
+.nyc_output/
+playwright-report/
+playwright/.cache/
+test-results/
+
+# Editor and OS noise
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Temp
+.cache/
+.tmp/
+tmp/
+
+# notes
+plan.md
+.notes/
+
+# Presenter UI runtime state (status writes per phase, captured creds, server PID, etc.)
+.sprint-zero/
+
+# Presenter UI build output (committed source lives in presenter/src and presenter/server)
+presenter/dist/
+presenter/node_modules/
+# Worked example: committed build output copied from a real run. Keep its
+# dependencies and database out; keep its seed file in (the seed script reads it).
+examples/**/node_modules/
+examples/**/*.db
+!examples/ghost-lite/.sprint-zero/
+
+# Personal pet photos used as QA fixtures (never commit)
+qa-fixtures/
+*.HEIC
+*.heic
