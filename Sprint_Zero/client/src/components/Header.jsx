@@ -1,42 +1,44 @@
+// The same header on every page: wordmark, Create, My portraits, account links.
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useSession } from '../auth/SessionProvider.jsx';
+import { Button } from '@/components/ui/button';
+import { useSession } from '@/auth/SessionProvider.jsx';
+import { cn } from '@/lib/utils';
 
-const navClass = ({ isActive }) => `text-sm ${isActive ? 'text-ink' : 'text-stone hover:text-ink'}`;
+const navClass = ({ isActive }) =>
+  cn('text-sm underline-offset-4 hover:underline', isActive && 'underline');
 
 export default function Header() {
   const { session, me, loading, signOut } = useSession();
   const navigate = useNavigate();
 
-  // Navigate first, so a protected page doesn't redirect to /login when the session clears.
+  // Leave first, so /admin doesn't bounce to /login while the session clears.
   async function handleLogout() {
     navigate('/', { replace: true });
     await signOut();
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-linen/70 bg-ivory/90 backdrop-blur">
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-6 py-4">
-        <Link to="/" className="font-serif text-2xl tracking-tight text-ink" data-testid="nav-home">
-          Pet<span className="text-accent">Art</span>
+    <header className="bg-background">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-5">
+        <Link to="/" className="font-heading text-2xl font-semibold tracking-tight" data-testid="nav-home">
+          PetArt
         </Link>
-        <nav className="flex items-center gap-4 sm:gap-6">
-          <a href="/#how-it-works" className="hidden text-sm text-stone hover:text-ink md:inline">How it works</a>
-          <a href="/#features" className="hidden text-sm text-stone hover:text-ink md:inline">Features</a>
-          <NavLink to="/create" className={navClass}>Create</NavLink>
+        <nav className="flex flex-wrap items-center gap-x-6 gap-y-3" aria-label="Main">
+          <NavLink to="/create" className={navClass} data-testid="nav-create">Create</NavLink>
+          <NavLink to="/portraits" end className={navClass} data-testid="nav-portraits">My portraits</NavLink>
+          {me?.is_admin && <NavLink to="/admin" className={navClass} data-testid="nav-admin">Admin</NavLink>}
           {!loading && session && (
-            <>
-              {me?.is_admin && <NavLink to="/admin" className={navClass} data-testid="nav-admin">Admin</NavLink>}
-              <NavLink to="/account" className={navClass} data-testid="nav-account">My account</NavLink>
-              <button type="button" onClick={handleLogout} className="btn-secondary px-4 py-2" data-testid="logout-button">
-                Log out
-              </button>
-            </>
+            <Button variant="outline" onClick={handleLogout} data-testid="logout-button">Log out</Button>
           )}
           {!loading && !session && (
-            <>
-              <NavLink to="/login" className={navClass} data-testid="nav-login">Log in</NavLink>
-              <Link to="/signup" className="btn-primary px-4 py-2" data-testid="nav-signup">Sign up</Link>
-            </>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" asChild>
+                <Link to="/login" data-testid="nav-login">Log in</Link>
+              </Button>
+              <Button asChild>
+                <Link to="/signup" data-testid="nav-signup">Sign up</Link>
+              </Button>
+            </div>
           )}
         </nav>
       </div>

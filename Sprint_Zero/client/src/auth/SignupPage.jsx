@@ -1,80 +1,92 @@
+// /signup — POST /api/auth/signup, then "Check your email". No session until the link is opened.
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import FormField from '@/components/FormField.jsx';
+import MessageAlert from '@/components/MessageAlert.jsx';
+import { isEmail } from '@/lib/format.js';
 import { useSession } from './SessionProvider.jsx';
 import AuthLayout from './AuthLayout.jsx';
-import Field from '../components/Field.jsx';
-import Alert from '../components/Alert.jsx';
-import { isEmail } from '../components/validation.js';
+import ResendEmailButton from './ResendEmailButton.jsx';
 
-const isDuplicate = (err) =>
-  err?.code === 'user_already_exists' || /already (registered|exists)/i.test(err?.message || '');
+function validate(email, password) {
+  const errors = {};
+  if (!isEmail(email)) errors.email = 'Enter a valid email address';
+  if (password.length < 8) errors.password = 'Password must be at least 8 characters';
+  return errors;
+}
+
+function CheckEmail({ email }) {
+  return (
+    <AuthLayout title="Check your email">
+      <p data-testid="check-email">
+        We sent a confirmation link to {email}. Open it to finish creating your account.
+      </p>
+      <div className="mt-8">
+        <ResendEmailButton email={email} />
+      </div>
+    </AuthLayout>
+  );
+}
 
 export default function SignupPage() {
   const { session, signUp } = useSession();
-  const navigate = useNavigate();
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
-  const [formError, setFormError] = useState(null);
-  const [checkEmail, setCheckEmail] = useState(false);
+  const [formError, setFormError] = useState(null); // { message, taken }
+  const [sentTo, setSentTo] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  if (session && !submitting) return <Navigate to="/create" replace />;
+  if (session) return <Navigate to="/portraits" replace />;
+  if (sentTo) return <CheckEmail email={sentTo} />;
 
   async function handleSubmit(e) {
     e.preventDefault();
-    const next = {};
-    if (!isEmail(email)) next.email = 'Enter a valid email address';
-    if (password.length < 8) next.password = 'Password must be at least 8 characters';
-    setErrors(next);
+    const found = validate(email, password);
+    setErrors(found);
     setFormError(null);
-    if (Object.keys(next).length) return;
+    if (Object.keys(found).length) return;
 
     setSubmitting(true);
     try {
-      const data = await signUp(email.trim(), password);
-      // With "Confirm email" on, Supabase hides duplicates as a user with no identities.
-      if (data.user && data.user.identities?.length === 0) throw { code: 'user_already_exists' };
-      if (!data.session) { setCheckEmail(true); setSubmitting(false); return; }
-      navigate('/create', { replace: true });
+      const result = await signUp(email.trim(), password);
+      setSentTo(result.email);
     } catch (err) {
-      setFormError(isDuplicate(err) ? 'duplicate' : err?.message || 'Something went wrong. Please try again.');
+      if (err.fields) setErrors(err.fields);
+      else if (err.field) setErrors({ [err.field]: err.message });
+      if (!err.field || err.error === 'email_taken') {
+        setFormError({ message: err.message, taken: err.error === 'email_taken' });
+      }
+    } finally {
       setSubmitting(false);
     }
   }
 
-  if (checkEmail) {
-    return (
-      <AuthLayout title="Almost there">
-        <Alert kind="info" testId="check-email">Check your email to confirm your account</Alert>
-        <p className="mt-6 text-sm text-stone">Once confirmed, <Link to="/login" className="btn-link">log in</Link> to continue.</p>
-      </AuthLayout>
-    );
-  }
-
   return (
-    <AuthLayout title="Create your account" subtitle="Keep your portraits and orders in one place.">
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <AuthLayout title="Create your account" subtitle="Confirm your email for 8 portraits a day, and keep them all in one place.">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
         {formError && (
-          <Alert testId="signup-error">
-            {formError === 'duplicate'
-              ? <>An account with this email already exists. <Link to="/login" className="underline">Log in instead</Link></>
-              : formError}
-          </Alert>
+          <MessageAlert message={formError.message} testId="signup-error">
+            {formError.taken && (
+              <Link to="/login" className="underline" data-testid="signup-login-link">Log in instead</Link>
+            )}
+          </MessageAlert>
         )}
-        <Field label="Email" name="email" type="email" autoComplete="email" testId="email-input"
-          value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
-        <Field label="Password" name="password" type="password" autoComplete="new-password" testId="password-input"
+        <FormField label="Email" name="email" type="email" autoComplete="email" testId="email-input"
+          value={email} onChange={(e) => setEmail(e.target.value)} error={formError?.taken ? undefined : errors.email} />
+        <FormField label="Password" name="password" type="password" autoComplete="new-password" testId="password-input"
           placeholder="At least 8 characters"
           value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
-        <button type="submit" className="btn-primary w-full" disabled={submitting} data-testid="signup-button">
+        <Button type="submit" size="lg" className="h-11" disabled={submitting} data-testid="signup-button">
+          {submitting && <Spinner />}
           {submitting ? 'Creating account...' : 'Create account'}
-        </button>
+        </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-stone">
+      <p className="mt-8 text-sm text-muted-foreground">
         Already have an account?{' '}
-        <Link to="/login" className="btn-link" data-testid="go-to-login">Log in</Link>
+        <Link to="/login" className="text-foreground underline" data-testid="go-to-login">Log in</Link>
       </p>
     </AuthLayout>
   );

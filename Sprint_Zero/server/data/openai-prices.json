@@ -1,0 +1,31 @@
+{
+  "_about": "USD per 1 million tokens, standard tier. Used by lib/openaiMeter.js. A model missing here is priced at the highest rate in this file.",
+  "copied_from": "https://developers.openai.com/api/docs/pricing",
+  "copied_on": "2026-12-01",
+  "models": {
+    "gpt-4.1": {
+      "text_input": 2.0,
+      "cached_text_input": 0.5,
+      "text_output": 8.0
+    },
+    "gpt-4.1-mini": {
+      "text_input": 0.4,
+      "cached_text_input": 0.1,
+      "text_output": 1.6
+    },
+    "gpt-5.5": {
+      "_note": "Rates for prompts under 272K tokens (PetArt's are far smaller).",
+      "text_input": 5.0,
+      "cached_text_input": 0.5,
+      "text_output": 30.0
+    },
+    "gpt-image-2.6-sunburst": {
+      "_note": "Also stated in docs/v2-requirements.md section 7.5 (image input 8, image output 30, text 5).",
+      "text_input": 5.0,
+      "cached_text_input": 1.25,
+      "image_input": 8.0,
+      "cached_image_input": 2.0,
+      "image_output": 30.0
+    }
+  }
+}

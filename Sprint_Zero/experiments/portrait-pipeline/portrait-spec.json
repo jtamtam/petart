@@ -1,0 +1,54 @@
+{
+  "version": "popart-front-v5",
+  "canvas": {
+    "width": 1024,
+    "height": 1536,
+    "orientation": "portrait (generation only; final print is landscape, cropped in code)"
+  },
+  "backgrounds": {
+    "black": "#0A0A0A",
+    "white": "#FFFFFF",
+    "red": "#E4002B",
+    "blue": "#0047FF",
+    "green": "#00A651"
+  },
+  "subject": {
+    "content": "a floating head of one dog: face and ears only, ending immediately below the chin and jaw. There is NO neck: below and beside the jaw the background is empty and transparent.",
+    "excluded": [
+      "neck",
+      "throat",
+      "chest",
+      "shoulders",
+      "body",
+      "paws",
+      "collar",
+      "tags",
+      "harness",
+      "leash",
+      "human hands",
+      "props",
+      "text",
+      "table",
+      "ledge",
+      "any surface",
+      "shadow"
+    ],
+    "pose": "PERFECTLY FRONTAL passport-photo pose: the head is completely straight and level, not tilted to either side, not turned, not looking up or down. The face is bilaterally symmetrical: both eyes at exactly the same height, the nose exactly centred under the midpoint between the eyes, the muzzle pointing straight at the lens, both ears equally visible. Even if every reference photo shows the head turned or tilted, the output must be perfectly frontal.",
+    "gaze": "both eyes looking directly into the lens, as if looking at its owner, with the exact eye expression described for this dog",
+    "mouth": "mouth closed or gently relaxed, lips fully visible"
+  },
+  "framing": {
+    "horizontal_position": "centred",
+    "fill": "the head fills most of the frame width"
+  },
+  "photography": {
+    "style": "hyper-realistic studio pet photograph, not a painting, not an illustration, not CGI",
+    "camera": "full-frame camera, 85mm portrait lens, f/8, everything on the face in sharp focus",
+    "lighting": "soft even studio light from a large softbox slightly above the lens, gentle fill, small catchlight in each eye, no harsh shadows",
+    "detail": "individual hairs and whiskers visible, natural fur texture, true-to-life colours, no colour cast"
+  },
+  "output": {
+    "background": "fully transparent",
+    "edges": "clean natural fur edge against transparency, no halo, no shadow"
+  }
+}

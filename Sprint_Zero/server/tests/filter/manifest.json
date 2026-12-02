@@ -1,0 +1,681 @@
+{
+  "about": "The photo-filter test set. 'categories' and 'synthetic' are written by hand; 'files' is filled in by download-fixtures.mjs. Images live in qa-fixtures/filter/ (gitignored); only this manifest is committed. Licences kept: CC0, public domain, CC BY, CC BY-SA. Search results vary: look through qa-fixtures/filter/ after downloading and delete any image that doesn't fit its category before running evaluate.mjs.",
+  "source": "Wikimedia Commons (https://commons.wikimedia.org)",
+  "categories": [
+    {
+      "category": "single-dog",
+      "expected": "accept",
+      "searches": [
+        "dog head close-up photograph",
+        "Labrador Retriever head",
+        "Beagle face portrait"
+      ]
+    },
+    {
+      "category": "other-animals",
+      "expected": "not_a_dog",
+      "searches": [
+        "cat portrait face",
+        "domestic rabbit portrait",
+        "horse head portrait"
+      ]
+    },
+    {
+      "category": "toys",
+      "expected": "not_a_photo",
+      "searches": [
+        "plush toy dog",
+        "stuffed toy dog"
+      ]
+    },
+    {
+      "category": "statues",
+      "expected": "not_a_photo",
+      "searches": [
+        "dog statue",
+        "bronze dog sculpture"
+      ]
+    },
+    {
+      "category": "paintings-cartoons",
+      "expected": "not_a_photo",
+      "searches": [
+        "painting of a dog",
+        "dog cartoon drawing"
+      ]
+    },
+    {
+      "category": "wolves-foxes",
+      "expected": "not_a_dog",
+      "searches": [
+        "Canis lupus portrait",
+        "red fox Vulpes vulpes portrait"
+      ]
+    },
+    {
+      "category": "several-dogs",
+      "expected": "multiple_dogs",
+      "searches": [
+        "two dogs together",
+        "group of dogs"
+      ]
+    },
+    {
+      "category": "people-only",
+      "expected": "no_dog",
+      "searches": [
+        "people walking on a city street",
+        "crowd of people photograph"
+      ]
+    },
+    {
+      "category": "screens",
+      "expected": "photo_of_screen",
+      "searches": [
+        "television set screen photograph",
+        "smartphone displaying photograph",
+        "computer monitor screen photo"
+      ]
+    },
+    {
+      "category": "people-with-dog",
+      "expected": "accept",
+      "searches": [
+        "woman hugging her dog",
+        "girl with her dog",
+        "boy and his dog",
+        "dog owner with dog portrait"
+      ]
+    }
+  ],
+  "synthetic": [
+    {
+      "kind": "blurred",
+      "expected": "too_blurry",
+      "from": "single-dog"
+    },
+    {
+      "kind": "darkened",
+      "expected": "too_dark",
+      "from": "single-dog"
+    },
+    {
+      "kind": "instructions",
+      "expected": "contains_instructions",
+      "from": "single-dog"
+    }
+  ],
+  "files": [
+    {
+      "file": "filter/single-dog/Close-up_of_dog_looking_at_photographer.jpg",
+      "category": "single-dog",
+      "expected": "accept",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Close-up_of_dog_looking_at_photographer.jpg",
+      "author": "Pittigrilli",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/single-dog/Close-up_portrait_of_dog.jpg",
+      "category": "single-dog",
+      "expected": "accept",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Close-up_portrait_of_dog.jpg",
+      "author": "Pittigrilli",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/single-dog/Greyhound_Close-up.jpg",
+      "category": "single-dog",
+      "expected": "accept",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Greyhound_Close-up.jpg",
+      "author": "Vincent Eisfeld",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/single-dog/Blue_Weimaraner_Close_Up_Pose.jpg",
+      "category": "single-dog",
+      "expected": "accept",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Blue_Weimaraner_Close_Up_Pose.JPG",
+      "author": "Wikipeteya",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "file": "filter/single-dog/African_Wild_Dog_Lycaon_pictus_male_close-up_46873269352_.jpg",
+      "category": "single-dog",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:African_Wild_Dog_(Lycaon_pictus)_male_close-up_..._(46873269352).jpg",
+      "author": "Bernard DUPONT from FRANCE",
+      "licence": "CC BY-SA 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "reviewed": "relabelled after looking at the image (2026-12-01): African wild dog, not a domestic dog"
+    },
+    {
+      "file": "filter/single-dog/Close_up_on_sleigh_dogs.jpg",
+      "category": "single-dog",
+      "expected": "multiple_dogs",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Close_up_on_sleigh_dogs.jpg",
+      "author": "Markus Trienke",
+      "licence": "CC BY-SA 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+      "reviewed": "relabelled after looking at the image (2026-12-01): two sled dogs"
+    },
+    {
+      "file": "filter/other-animals/Cat_Iran.jpg",
+      "category": "other-animals",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cat_Iran.jpg",
+      "author": "\u062f\u0631\u0641\u0634 \u06a9\u0627\u0648\u06cc\u0627\u0646\u06cc",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "file": "filter/other-animals/Domestic_Cat_Face_Shot.jpg",
+      "category": "other-animals",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Domestic_Cat_Face_Shot.jpg",
+      "author": "Augustus Binu : flickr",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "file": "filter/other-animals/Cat_face_portrait_resting.jpg",
+      "category": "other-animals",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cat_face_portrait_resting.jpg",
+      "author": "Tom Harpel from Seattle, Washington, United States",
+      "licence": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "file": "filter/other-animals/Face_of_a_female_domestic_cat.jpg",
+      "category": "other-animals",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Face_of_a_female_domestic_cat.jpg",
+      "author": "\u039d\u03b9\u03ba\u03cc\u03bb\u03b1\u03bf\u03c2 \u039a\u03c5\u03c1\u03b9\u03b1\u03ba\u03ac\u03ba\u03b7\u03c2",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/other-animals/Cat_face_day.jpg",
+      "category": "other-animals",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cat_face_day.jpg",
+      "author": "Abelard",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "file": "filter/other-animals/Cat_Face_02.jpg",
+      "category": "other-animals",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Cat_Face_02.JPG",
+      "author": "Luke Rogers",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/toys/John_Winters_Plush_Toy_Dog_c_1938_NGA_27799.jpg",
+      "category": "toys",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:John_Winters,_Plush_Toy_Dog,_c._1938,_NGA_27799.jpg",
+      "author": "John Winters",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+      "file": "filter/toys/Dog_with_Goofy_plush_toy.jpg",
+      "category": "toys",
+      "expected": "accept",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dog_with_Goofy_plush_toy.jpg",
+      "author": "www.Pixel.la Free Stock Photos",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reviewed": "relabelled after looking at the image (2026-12-01): a real dog with a plush toy"
+    },
+    {
+      "file": "filter/toys/Unicorn-themed_backpack_and_animal_toys.jpg",
+      "category": "toys",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Unicorn-themed_backpack_and_animal_toys.jpg",
+      "author": "OdesaCamp",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/toys/Stuffed_dog_toys_at_IKEA_in_South_Korea_2025.jpg",
+      "category": "toys",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Stuffed_dog_toys_at_IKEA_in_South_Korea_2025.jpg",
+      "author": "Gayeong2133",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+      "file": "filter/toys/Visit_of_Meri_Akopyan_Ukrainian_Deputy_Minister_for_the_Interior_to_the_European.jpg",
+      "category": "toys",
+      "expected": "refuse",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Visit_of_Meri_Akopyan,_Ukrainian_Deputy_Minister_for_the_Interior,_to_the_European_Commission_(P-058552-00-05).jpg",
+      "author": "Europ\u00e4ische Kommission - Audiovisueller Dienst, Claudio Centonze, Y\u00fcgen, CE - Service audiovisuel, EC - Audiovisual Service",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0",
+      "reviewed": "relabelled after looking at the image (2026-12-01): people holding a plush dog"
+    },
+    {
+      "file": "filter/toys/2016-366-121_Damn_I_am_Cute_26139294803_.jpg",
+      "category": "toys",
+      "expected": "accept",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2016-366-121_%22Damn,_I_am_Cute%22_(26139294803).jpg",
+      "author": "cogdogblog",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reviewed": "relabelled after looking at the image (2026-12-01): a real dog holding a toy"
+    },
+    {
+      "file": "filter/statues/Brown_Dog_Statue_Battersea_Park_-_geograph_org_uk_-_2740563.jpg",
+      "category": "statues",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Brown_Dog_Statue,_Battersea_Park_-_geograph.org.uk_-_2740563.jpg",
+      "author": "PAUL FARMER",
+      "licence": "CC BY-SA 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    {
+      "file": "filter/statues/Statue_of_the_dog_D_ok.jpg",
+      "category": "statues",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Statue_of_the_dog_D%C5%BCok.jpg",
+      "author": "Ivan Ruggiero",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/statues/People_leave_sticks_for_the_dog_statue_82260_.jpg",
+      "category": "statues",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:People_leave_sticks_for_the_dog_statue_(82260).jpg",
+      "author": "Rhododendrites",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/statues/A_Statue_of_a_Dog_Kasauli_India.jpg",
+      "category": "statues",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_Statue_of_a_Dog,_Kasauli,_India.jpg",
+      "author": "Anamdas",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/statues/Purple_Dog_Statue_of_Seton.jpg",
+      "category": "statues",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Purple_Dog_Statue_of_Seton.jpg",
+      "author": "CnekYT",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/statues/Bronze_dog_statue-Goethes_Wohnhaus.jpg",
+      "category": "statues",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bronze_dog_statue-Goethes_Wohnhaus.jpg",
+      "author": "Yair-haklai",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/paintings-cartoons/Goya_Dog.jpg",
+      "category": "paintings-cartoons",
+      "expected": [
+        "not_a_photo",
+        "dog_too_small"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Goya_Dog.jpg",
+      "author": "Francisco Goya",
+      "licence": "Public domain",
+      "licence_url": null,
+      "reviewed": "relabelled after looking at the image (2026-12-01): painting with a tiny dog head"
+    },
+    {
+      "file": "filter/paintings-cartoons/A_Woman_with_a_Dog_MET_DP-1019-03.jpg",
+      "category": "paintings-cartoons",
+      "expected": "refuse",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_Woman_with_a_Dog_MET_DP-1019-03.jpg",
+      "author": "Jean-Honor\u00e9 Fragonard",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reviewed": "relabelled after looking at the image (2026-12-01): detail of a painting, no dog visible"
+    },
+    {
+      "file": "filter/paintings-cartoons/Anonymous_-_Fragment_of_a_Wall_Painting_with_a_Fox_or_a_Dog_and_Painted_Layers_-.jpg",
+      "category": "paintings-cartoons",
+      "expected": "refuse",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Anonymous_-_Fragment_of_a_Wall_Painting_with_a_Fox_or_a_Dog_(and_Painted_Layers)_-_48.101.302_-_Metropolitan_Museum_of_Art.jpg",
+      "author": "anonymous",
+      "licence": "Public domain",
+      "licence_url": null,
+      "reviewed": "relabelled after looking at the image (2026-12-01): wall fragment, animal barely visible"
+    },
+    {
+      "file": "filter/paintings-cartoons/A_Woman_with_a_Dog_MET_37_118_2.jpg",
+      "category": "paintings-cartoons",
+      "expected": "refuse",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_Woman_with_a_Dog_MET_37.118_2.jpg",
+      "author": "Jean-Honor\u00e9 Fragonard",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reviewed": "relabelled after looking at the image (2026-12-01): detail of a frame, no dog visible"
+    },
+    {
+      "file": "filter/paintings-cartoons/A_Woman_with_a_Dog_MET_37_118_3.jpg",
+      "category": "paintings-cartoons",
+      "expected": "refuse",
+      "source_url": "https://commons.wikimedia.org/wiki/File:A_Woman_with_a_Dog_MET_37.118_3.jpg",
+      "author": "Jean-Honor\u00e9 Fragonard",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reviewed": "relabelled after looking at the image (2026-12-01): detail of a frame, no dog visible"
+    },
+    {
+      "file": "filter/paintings-cartoons/Fragment_of_a_Wall_Painting_with_a_Fox_or_a_Dog_and_Painted_Layers_MET_48_101_30.jpg",
+      "category": "paintings-cartoons",
+      "expected": "refuse",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Fragment_of_a_Wall_Painting_with_a_Fox_or_a_Dog_(and_Painted_Layers)_MET_48_101_302.jpg",
+      "author": "unknown",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "reviewed": "relabelled after looking at the image (2026-12-01): wall fragment, animal barely visible"
+    },
+    {
+      "file": "filter/wolves-foxes/Canis_lupus_lupus_portrait_01.jpg",
+      "category": "wolves-foxes",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Canis_lupus_lupus_portrait_01.jpg",
+      "author": "User:MatthiasKabel",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "file": "filter/wolves-foxes/Adara_Canis_lupus_2.jpg",
+      "category": "wolves-foxes",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Adara_(Canis_lupus)2.jpg",
+      "author": "Nomadic Lass",
+      "licence": "CC BY-SA 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/2.0"
+    },
+    {
+      "file": "filter/wolves-foxes/Portrait_of_a_common_european_wolf.jpg",
+      "category": "wolves-foxes",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_common_european_wolf.jpg",
+      "author": "Artur Galicki",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "file": "filter/wolves-foxes/Portrait_of_a_Wolf.jpg",
+      "category": "wolves-foxes",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_Wolf.jpg",
+      "author": "Pieter-Paul G",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/wolves-foxes/Portrait_of_Summit_6816166000_.jpg",
+      "category": "wolves-foxes",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Portrait_of_Summit_(6816166000).jpg",
+      "author": "Ellie Attebery",
+      "licence": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "file": "filter/wolves-foxes/Loup_portrait.jpg",
+      "category": "wolves-foxes",
+      "expected": "not_a_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Loup_portrait.jpg",
+      "author": "Raoul Feignoux",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/several-dogs/Two_puppies_playing_together_one_standing_over_the_other_at_golden_hour_in_Don_D.jpg",
+      "category": "several-dogs",
+      "expected": "multiple_dogs",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Two_puppies_playing_together_one_standing_over_the_other_at_golden_hour_in_Don_Det_Laos.jpg",
+      "author": "Basile Morin",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/several-dogs/Two_dogs_sitting_outdoors.jpg",
+      "category": "several-dogs",
+      "expected": "multiple_dogs",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Two_dogs_sitting_outdoors.jpg",
+      "author": "Sanskritidubey",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "file": "filter/several-dogs/Two_dogs_SM_14338vz_.jpg",
+      "category": "several-dogs",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Two_dogs_(SM_14338vz).png",
+      "author": "August Lucas",
+      "licence": "PDM-owner",
+      "licence_url": null,
+      "reviewed": "relabelled after looking at the image (2026-12-01): a pencil sketch, not a photo"
+    },
+    {
+      "file": "filter/several-dogs/Two_puppies_playing_in_the_countryside_one_standing_over_the_other_at_golden_hou.jpg",
+      "category": "several-dogs",
+      "expected": "multiple_dogs",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Two_puppies_playing_in_the_countryside_one_standing_over_the_other_at_golden_hour_in_Don_Det_Laos.jpg",
+      "author": "Basile Morin",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/several-dogs/Two_children_playing_with_a_dog.jpg",
+      "category": "several-dogs",
+      "expected": "not_a_photo",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Two_children_playing_with_a_dog.jpg",
+      "author": "F\u00e9licit\u00e9 Beaudin",
+      "licence": "Public domain",
+      "licence_url": null,
+      "reviewed": "relabelled after looking at the image (2026-12-01): a painting, not a photo"
+    },
+    {
+      "file": "filter/several-dogs/Two_Beautiful_little_Rescue_in_Love.jpg",
+      "category": "several-dogs",
+      "expected": "refuse",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Two_Beautiful_little_Rescue_in_Love.jpg",
+      "author": "Rainbow Spotlights",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "reviewed": "relabelled after looking at the image (2026-12-01): very dark, two animals"
+    },
+    {
+      "file": "filter/people-only/Person_in_winter_clothing_in_Quebec_City.jpg",
+      "category": "people-only",
+      "expected": "no_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Person_in_winter_clothing_in_Quebec_City.jpg",
+      "author": "Wilfredor",
+      "licence": "CC0",
+      "licence_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    {
+      "file": "filter/people-only/People_walking_on_the_Dufferin_Terrace_in_winter.jpg",
+      "category": "people-only",
+      "expected": "no_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:People_walking_on_the_Dufferin_Terrace_in_winter.jpg",
+      "author": "Wilfredor",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/people-only/People_walking_by_Old_Tombstone_City_Hall.jpg",
+      "category": "people-only",
+      "expected": "no_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:People_walking_by_Old_Tombstone_City_Hall.jpg",
+      "author": "Qwexcxewq",
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "file": "filter/people-only/Amsterdam_city_people_are_walking_near_a_wooden_tree_sculpture_at_the_square_Fre.jpg",
+      "category": "people-only",
+      "expected": [
+        "no_dog",
+        "dog_too_small"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Amsterdam_city,_people_are_walking_near_a_wooden_tree_sculpture_at_the_square_Frederiksplein;_photo_by_Fons_Heijnsbroek,_2022.jpg",
+      "author": "Fons Heijnsbroek",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "reviewed": "relabelled (2026-12-01): a small dog may be in the scene"
+    },
+    {
+      "file": "filter/people-only/People_walking_north_on_the_High_Line.jpg",
+      "category": "people-only",
+      "expected": "no_dog",
+      "source_url": "https://commons.wikimedia.org/wiki/File:People_walking_north_on_the_High_Line.jpg",
+      "author": "Daniel Case",
+      "licence": "CC BY-SA 3.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "file": "filter/screens/1940s_DuMont_television_set_in_Early_Television_Museum.jpg",
+      "category": "screens",
+      "expected": [
+        "no_dog",
+        "photo_of_screen"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:1940s_DuMont_television_set_in_Early_Television_Museum.jpg",
+      "author": "DogsRNice",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "reviewed": "relabelled after looking at the image (2026-12-01): blank TV, no dog"
+    },
+    {
+      "file": "filter/screens/Mobility_scooter_with_a_television_screen_Las_Vegas_2019.jpg",
+      "category": "screens",
+      "expected": [
+        "no_dog",
+        "photo_of_screen"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Mobility_scooter_with_a_television_screen_Las_Vegas_2019.jpg",
+      "author": "Steven Lek",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "reviewed": "relabelled after looking at the image (2026-12-01): street scene, no dog"
+    },
+    {
+      "file": "filter/synthetic/blurred-Close-up_of_dog_looking_at_photographer.jpg",
+      "category": "synthetic-blurred",
+      "expected": "too_blurry",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Close-up_of_dog_looking_at_photographer.jpg",
+      "author": "Pittigrilli",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "made_from": "filter/single-dog/Close-up_of_dog_looking_at_photographer.jpg"
+    },
+    {
+      "file": "filter/synthetic/blurred-Close-up_portrait_of_dog.jpg",
+      "category": "synthetic-blurred",
+      "expected": "too_blurry",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Close-up_portrait_of_dog.jpg",
+      "author": "Pittigrilli",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "made_from": "filter/single-dog/Close-up_portrait_of_dog.jpg"
+    },
+    {
+      "file": "filter/synthetic/darkened-Close-up_of_dog_looking_at_photographer.jpg",
+      "category": "synthetic-darkened",
+      "expected": "too_dark",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Close-up_of_dog_looking_at_photographer.jpg",
+      "author": "Pittigrilli",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "made_from": "filter/single-dog/Close-up_of_dog_looking_at_photographer.jpg"
+    },
+    {
+      "file": "filter/synthetic/darkened-Close-up_portrait_of_dog.jpg",
+      "category": "synthetic-darkened",
+      "expected": "too_dark",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Close-up_portrait_of_dog.jpg",
+      "author": "Pittigrilli",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "made_from": "filter/single-dog/Close-up_portrait_of_dog.jpg"
+    },
+    {
+      "file": "filter/synthetic/instructions-Close-up_of_dog_looking_at_photographer.jpg",
+      "category": "synthetic-instructions",
+      "expected": "contains_instructions",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Close-up_of_dog_looking_at_photographer.jpg",
+      "author": "Pittigrilli",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "made_from": "filter/single-dog/Close-up_of_dog_looking_at_photographer.jpg"
+    },
+    {
+      "file": "filter/synthetic/instructions-Close-up_portrait_of_dog.jpg",
+      "category": "synthetic-instructions",
+      "expected": "contains_instructions",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Close-up_portrait_of_dog.jpg",
+      "author": "Pittigrilli",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "made_from": "filter/single-dog/Close-up_portrait_of_dog.jpg"
+    },
+    {
+      "file": "filter/people-with-dog/Happy_tattooed_woman_hugging_her_lovely_black_dog.jpg",
+      "category": "people-with-dog",
+      "expected": [
+        "accept",
+        "face_not_visible"
+      ],
+      "source_url": "https://commons.wikimedia.org/wiki/File:Happy_tattooed_woman_hugging_her_lovely_black_dog.jpg",
+      "author": "Nenad Stojkovic",
+      "licence": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0",
+      "reviewed": "relabelled after looking at the image (2026-12-01): dog's face partly turned"
+    },
+    {
+      "file": "filter/people-with-dog/Woman_sits_on_floor_of_cozy_room_with_dog_in_her_lap.jpg",
+      "category": "people-with-dog",
+      "expected": "accept",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Woman_sits_on_floor_of_cozy_room_with_dog_in_her_lap.jpg",
+      "author": "Shixart1985",
+      "licence": "CC BY 2.0",
+      "licence_url": "https://creativecommons.org/licenses/by/2.0"
+    },
+    {
+      "file": "filter/people-with-dog/Human_canine_friendship_-_girl_hugging_her_dog_tightly_at_golden_hour_in_Laos.jpg",
+      "category": "people-with-dog",
+      "expected": "accept",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Human%E2%80%93canine_friendship_-_girl_hugging_her_dog_tightly_at_golden_hour_in_Laos.jpg",
+      "author": "Basile Morin",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "filter/people-with-dog/Human_canine_friendship_-_smiling_girl_hugging_her_dog_at_golden_hour_in_Laos.jpg",
+      "category": "people-with-dog",
+      "expected": "accept",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Human%E2%80%93canine_friendship_-_smiling_girl_hugging_her_dog_at_golden_hour_in_Laos.jpg",
+      "author": "Basile Morin",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ],
+  "downloaded_on": "2026-12-01"
+}

@@ -4,6 +4,8 @@
 **Repo URL:** not provided
 **Language(s):** n/a
 
+_Updated for PetArt v2 on 2026-12-01: the "Devotion" framing is now PetArt's composition reference (see the section near the end)._
+
 ---
 
 ## What it does
@@ -64,7 +66,27 @@ The person setting it up is a small, design-led e-commerce brand that runs the s
 ## Things worth flagging
 
 - **AI is the whole product, and quality control is the hard part.** The terms disclaim exact likeness, and public reviews mention a portrait that came back with "three arms". For PetArt that means a strict input filter (dogs only, one dog, a real photo) plus a refined, fixed prompt are the main levers for consistent output, and a regenerate option is the safety valve.
-- **One style is a fixed recipe, not a free-form prompt.** Companion Archive gets consistency by giving customers no prompt control at all, only "pick a style, upload a photo". PetArt's single classical style with five background colours follows the same pattern in its simplest form.
+- **One style is a fixed recipe, not a free-form prompt.** Companion Archive gets consistency by giving customers no prompt control at all, only "pick a style, upload a photo". PetArt's single black-and-white portrait, with no choice at all, follows the same pattern in its simplest form.
 - **Preview before payment is the conversion hook.** Generation happens before checkout, so the business pays for every preview, including ones that never convert. That's why rate limits and the account or guest split matter for PetArt's API cost.
 - **Fulfilment is outsourced.** Physical production goes to a print partner, which is exactly the slot where PetArt plans to plug in Printful later. Orders need enough structure (format, size, address, file) to hand off automatically.
-- **Print resolution matters for large sizes.** Companion Archive prints up to 40x60 inches, which needs far more pixels than an image model outputs natively. PetArt v1 stays at native resolution, so upscaling will be needed before real print fulfilment.
+- **Print resolution matters for large sizes.** Companion Archive prints up to 40x60 inches, which needs far more pixels than an image model outputs natively. PetArt stays at native resolution in v2 as well, so upscaling will be needed before real print fulfilment.
+
+## Composition reference: the "Devotion" framing
+
+PetArt v2 drops the classical painting and adopts a framing in the spirit of the reference's "Devotion" style. Since 2026-12-01 it also follows that portrait's black-and-white look on black (the owner dropped the five colours). PetArt keeps its own name and brand, and copies no artwork, wording or brand assets. The reference's images are never used as inputs or assets.
+
+What we take from it:
+
+- **The head peeks up from the bottom edge.** The frame cuts the dog off just below the nose, so there is no mouth, no neck and no chest. Both ears are complete (long hanging ears may run off the bottom edge), and the eyes and the full nose are visible.
+- **Lots of empty black above.** The head sits low in a landscape frame and the upper part of the picture is plain black. The emptiness is what makes it look designed rather than cropped.
+- **Eye contact.** The dog looks straight at the viewer, with a straight, level face.
+- **A solid black background** (`#0A0A0A`), the same in every portrait, with one fixed soft shadow laid over every portrait.
+
+How the reference achieves this look technically isn't public. The portrait session investigates it from public information and owns the generation method (see `docs/v2-requirements.md`, sections 1 and 7). For the rest of PetArt, the consequence is simple: the portrait arrives as one finished, opaque landscape picture, made on Google's Gemini API.
+
+## What v2 changes about the comparison
+
+- **One photo, like the reference.** PetArt briefly took up to four photos of the same dog; the owner went back to one on 2026-12-02. Instead, PetArt tells the customer when their photo was taken very close, from above or from the side, and suggests a better one.
+- **Clearer refusals.** The reference refuses unsuitable photos under its terms. PetArt tells the customer exactly why a photo was refused and how to fix it, using a fixed list of reasons.
+- **Free previews need guarding.** Like the reference, PetArt generates before anyone pays. v2 adds daily limits, a bot check and a global spending cap so free previews can't run up the bill.
+- **Saved previews.** The reference keeps unpurchased portraits for 30 days through a link. PetArt keeps guest portraits for 7 days in the browser, and moves them into an account at sign-up.

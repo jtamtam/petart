@@ -86,3 +86,8 @@ examples/**/*.db
 qa-fixtures/
 *.HEIC
 *.heic
+
+# Portrait pipeline experiment outputs and deps (personal photos)
+experiments/**/out/
+experiments/**/in/
+experiments/**/node_modules/

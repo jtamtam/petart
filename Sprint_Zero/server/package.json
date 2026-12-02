@@ -2,12 +2,16 @@
   "name": "petart-server",
   "version": "1.0.0",
   "private": true,
-  "description": "PetArt API: dog check, classical portrait generation, orders.",
+  "description": "PetArt API: photo screening, portrait generation, orders.",
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
+    "test": "node --test \"tests/unit/*.test.js\"",
     "migrate": "node migrate.js",
-    "seed": "node seed.js"
+    "seed": "node seed.js",
+    "cleanup": "node -r ./env lib/cleanup.js",
+    "landing-examples": "node scripts/make-landing-examples.mjs",
+    "update-disposable": "node scripts/update-disposable.mjs"
   },
   "engines": {
     "node": ">=20.12"
@@ -16,10 +20,11 @@
     "@supabase/supabase-js": "^2.119.2",
     "cors": "^2.8.6",
     "express": "^5.3.0",
-    "image-size": "^2.2.0",
+    "heic-convert": "^2.1.0",
     "jose": "^5.10.0",
     "multer": "^2.5.0",
     "openai": "^7.65.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6"
   }
 }

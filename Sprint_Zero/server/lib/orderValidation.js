@@ -1,6 +1,9 @@
-// Validates the POST /api/orders body. Returns { fields } with dot-path keys, empty if valid.
-const PRINT_SIZES = ['8x10', '12x16', '18x24'];
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Validates the POST /api/orders body. Returns { fields } with dot-path keys (empty if valid)
+// and the cleaned values for the database row. A `background` field is ignored: there is no
+// colour any more, and v2 orders store background null.
+const { isValidEmail } = require('./emailRules');
+
+const PRINT_SIZES = ['12x8', '18x12', '24x16'];
 
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 
@@ -14,7 +17,7 @@ function validateOrder(body) {
   if (name.length < 2 || name.length > 100) fields['customer.full_name'] = 'Full name must be 2–100 characters';
 
   const email = str(customer.email);
-  if (!EMAIL.test(email) || email.length > 254) fields['customer.email'] = 'Enter a valid email address';
+  if (!isValidEmail(email)) fields['customer.email'] = 'Enter a valid email address';
 
   const required = { line1: 'Address line 1', city: 'City', postal_code: 'Postal code', country: 'Country' };
   for (const [key, label] of Object.entries(required)) {
@@ -25,10 +28,11 @@ function validateOrder(body) {
   if (shipping.line2 != null && typeof shipping.line2 !== 'string') fields['shipping.line2'] = 'Address line 2 must be text';
   else if (str(shipping.line2).length > 120) fields['shipping.line2'] = 'Address line 2 must be at most 120 characters';
 
-  if (!PRINT_SIZES.includes(b.print_size)) fields.print_size = 'Choose a print size: 8x10, 12x16 or 18x24';
+  if (!PRINT_SIZES.includes(b.print_size)) fields.print_size = 'Choose a print size: 12 x 8, 18 x 12 or 24 x 16 in';
 
   const clean = {
     print_size: b.print_size,
+    background: null,
     customer_name: name,
     customer_email: email,
     ship_line1: str(shipping.line1),
@@ -40,4 +44,4 @@ function validateOrder(body) {
   return { fields, clean };
 }
 
-module.exports = { validateOrder };
+module.exports = { validateOrder, PRINT_SIZES };

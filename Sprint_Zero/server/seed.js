@@ -1,7 +1,7 @@
 // Seeds PetArt: runs the migration, then makes sure two confirmed accounts exist.
 //   - a demo customer (password is reset to the demo password every run)
 //   - the ADMIN_EMAIL owner account (created only if missing; never reset)
-// It does not call OpenAI, so it costs nothing. Portraits and orders come from real use.
+// It calls neither Google nor OpenAI, so it costs nothing. Portraits and orders come from real use.
 require('./env');
 const crypto = require('crypto');
 const { migrate } = require('./migrate');

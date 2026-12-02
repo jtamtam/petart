@@ -1,199 +1,89 @@
-// /create — upload a photo, pass the dog check, pick a background, generate portraits.
-// The accepted upload id lives in the URL (?upload=<id>) so a reload restores everything.
+// /create — add one photo, screened as it's added, then "Create my portrait".
+// The accepted photo id lives in the URL (?photo=<id>) so a reload keeps it.
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useApi } from '../api/client.js';
-import { useSession } from '../auth/SessionProvider.jsx';
-import UploadPanel from '../components/UploadPanel.jsx';
-import BackgroundPicker from '../components/BackgroundPicker.jsx';
-import { EmptyStage, GeneratingPanel, PortraitView, VersionStrip } from '../components/PortraitStage.jsx';
-import Alert from '../components/Alert.jsx';
-import Spinner from '../components/Spinner.jsx';
-import { ALLOWED_TYPES, MAX_BYTES, MIN_SIDE, shortestSide } from '../components/validation.js';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import MessageAlert from '@/components/MessageAlert.jsx';
+import Turnstile from '@/components/Turnstile.jsx';
+import PhotoDropArea from '@/components/create/PhotoDropArea.jsx';
+import PhotoGuidance from '@/components/create/PhotoGuidance.jsx';
+import UsageNotice from '@/components/create/UsageNotice.jsx';
+import { useApi } from '@/api/useApi.js';
+import { useSession } from '@/auth/SessionProvider.jsx';
+import { usePhoto } from '@/hooks/usePhoto.js';
+import { useStartPortrait } from '@/hooks/useStartPortrait.js';
+import { useUsage } from '@/hooks/useUsage.js';
+import { PHOTO_MISSING, PRIVACY_LINE } from '@/lib/messages.js';
 
-const ACCEPTED = 'Looks great — pick a background';
-const LIMIT_REACHED = "You've used all retries for this photo — upload a new photo to start again.";
+const LIMIT_ERRORS = ['daily_limit_reached', 'network_limit_reached'];
 
 export default function CreatePage() {
   const api = useApi();
-  const { loading: sessionLoading } = useSession();
   const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
-  const uploadId = params.get('upload');
+  const { session, loading } = useSession();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [initialId] = useState(() => searchParams.get('photo'));
+  const { photo, notice, missing, addFiles, clear } = usePhoto(api, initialId, !loading);
+  const { turnstile, start, starting } = useStartPortrait();
+  const [usage, refreshUsage] = useUsage();
+  const [formError, setFormError] = useState(null); // { message, tip }
+  const [limitError, setLimitError] = useState(null);
 
-  const [upload, setUpload] = useState(null);
-  const [restoring, setRestoring] = useState(false);
-  const [phase, setPhase] = useState('idle'); // idle | checking | generating
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const [status, setStatus] = useState(null); // { kind: checking|success|error, text }
-  const [background, setBackground] = useState('black');
-  const [selectedId, setSelectedId] = useState(null);
-  const [genError, setGenError] = useState('');
-  const [seconds, setSeconds] = useState(0);
-
-  // Restore an upload from the URL after a reload (wait for the session first).
+  // Keep the URL in step with the photo the server knows about, so a reload restores it.
+  const photoId = photo?.photoId || '';
   useEffect(() => {
-    if (sessionLoading || !uploadId || upload?.id === uploadId) return;
-    let active = true;
-    setRestoring(true);
-    api.getUpload(uploadId)
-      .then(({ upload: u }) => {
-        if (!active) return;
-        setUpload(u);
-        setPreviewUrl(u.image_url);
-        setStatus({ kind: 'success', text: ACCEPTED });
-        const last = u.portraits[u.portraits.length - 1];
-        setSelectedId(last?.id || null);
-        if (last) setBackground(last.background);
-      })
-      .catch((err) => {
-        if (!active) return;
-        const hint = err.status === 404 ? ' Please upload your photo again.' : '';
-        setStatus({ kind: 'error', text: err.message + hint });
-        setParams({}, { replace: true });
-      })
-      .finally(() => active && setRestoring(false));
-    return () => { active = false; };
-  }, [sessionLoading, uploadId, api]); // eslint-disable-line react-hooks/exhaustive-deps
+    if ((searchParams.get('photo') || '') === photoId) return;
+    setSearchParams(photoId ? { photo: photoId } : {}, { replace: true });
+  }, [photoId, searchParams, setSearchParams]);
 
-  // Elapsed-time counter while a portrait is painting.
-  useEffect(() => {
-    if (phase !== 'generating') return;
-    setSeconds(0);
-    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(t);
-  }, [phase]);
+  const atLimit = Boolean(limitError) || usage?.remaining === 0;
+  const canCreate = photo?.status === 'accepted' && !atLimit && !starting;
 
-  function reset() {
-    setUpload(null);
-    setPreviewUrl(null);
-    setStatus(null);
-    setSelectedId(null);
-    setGenError('');
-    setBackground('black');
-    setParams({}, { replace: true });
+  function handleFiles(files) {
+    setFormError(null);
+    addFiles(files);
   }
 
-  async function handleFile(file) {
-    reset();
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      setStatus({ kind: 'error', text: 'Please upload a JPG, PNG or WEBP photo.' });
-      return;
-    }
-    if (file.size > MAX_BYTES) {
-      setStatus({ kind: 'error', text: 'Photo must be under 15 MB.' });
-      return;
-    }
-    const side = await shortestSide(file); // null = can't decode here; let the server decide
-    if (side !== null && side < MIN_SIDE) {
-      setStatus({ kind: 'error', text: 'This photo is too small — please use a larger one.' });
-      return;
-    }
-
-    setPreviewUrl(URL.createObjectURL(file));
-    setStatus({ kind: 'checking' });
-    setPhase('checking');
+  async function handleCreate() {
+    setFormError(null);
     try {
-      const { upload: u } = await api.createUpload(file);
-      setUpload(u);
-      setStatus({ kind: 'success', text: ACCEPTED });
-      setParams({ upload: u.id }, { replace: true });
+      const { portrait } = await start(photo.photo.id);
+      navigate(`/portraits/${portrait.id}`);
     } catch (err) {
-      setStatus({ kind: 'error', text: err.message });
-    } finally {
-      setPhase('idle');
-    }
-  }
-
-  async function generate() {
-    setGenError('');
-    setPhase('generating');
-    try {
-      const { portrait, regenerations_left } = await api.createPortrait(upload.id, background);
-      setUpload((u) => ({ ...u, portraits: [...u.portraits, portrait], regenerations_left }));
-      setSelectedId(portrait.id);
-    } catch (err) {
-      setGenError(err.message);
-      // The server owns the counter: refresh it if we've hit the per-upload limit.
-      if (err.status === 409) {
-        api.getUpload(upload.id).then(({ upload: u }) => setUpload(u)).catch(() => {});
+      if (err.error === 'photo_missing') {
+        clear();
+        setFormError({ message: err.message });
+      } else if (LIMIT_ERRORS.includes(err.error)) {
+        setLimitError(err);
+        refreshUsage();
+      } else {
+        setFormError({ message: err.message, tip: err.tip });
       }
-    } finally {
-      setPhase('idle');
     }
   }
-
-  const busy = phase !== 'idle';
-  const portraits = upload?.portraits || [];
-  const selected = portraits.find((p) => p.id === selectedId) || portraits[portraits.length - 1];
-  const left = upload?.regenerations_left ?? 0;
-  const limitReached = portraits.length > 0 && left === 0;
 
   return (
-    <div className="mx-auto max-w-[1200px] px-6 py-14">
-      <p className="eyebrow">Create</p>
-      <h1 className="mt-3 text-4xl tracking-tight">Create your portrait</h1>
-      <p className="mt-3 max-w-2xl text-stone">One photo, one classical oil portrait. Pick a background, then try a few versions until it feels right.</p>
+    <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+      <h1 className="text-4xl font-medium sm:text-5xl">Create your portrait</h1>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-5">
-          {restoring ? <div className="card"><Spinner label="Loading your photo..." /></div> : (
-            <UploadPanel
-              previewUrl={previewUrl}
-              status={status}
-              disabled={busy}
-              onFile={handleFile}
-              onReset={reset}
-              hasUpload={Boolean(upload)}
-            />
-          )}
-
-          <div className="card space-y-6 p-6">
-            <BackgroundPicker value={background} onChange={setBackground} disabled={!upload || busy || limitReached} />
-            {portraits.length === 0 ? (
-              <button type="button" className="btn-primary w-full" onClick={generate}
-                disabled={!upload || busy} data-testid="create-portrait-button">
-                Create my portrait
-              </button>
-            ) : (
-              <p className="text-sm text-stone">Pick a color, then press "Try again" to paint a new version.</p>
-            )}
-          </div>
+      <div className="mt-12 grid gap-12 lg:grid-cols-[1fr_16rem]">
+        <div className="flex flex-col gap-4">
+          <PhotoDropArea photo={photo} notice={notice} onFiles={handleFiles} disabled={starting} />
+          <p className="text-sm text-muted-foreground" data-testid="privacy-line">{PRIVACY_LINE}</p>
         </div>
+        <PhotoGuidance />
+      </div>
 
-        <div className="space-y-6 lg:col-span-7">
-          <div className="mx-auto w-full max-w-md">
-            {phase === 'generating' ? <GeneratingPanel seconds={seconds} />
-              : selected ? <PortraitView portrait={selected} /> : <EmptyStage />}
-          </div>
-
-          <div className="mx-auto w-full max-w-md space-y-5">
-            {genError && <Alert testId="generate-error">{genError}</Alert>}
-
-            {portraits.length > 0 && (
-              <>
-                <p className="text-sm text-ink" data-testid="regenerations-left">Regenerations left: {left}</p>
-                <div className="flex flex-wrap gap-3">
-                  <button type="button" className="btn-secondary" onClick={generate}
-                    disabled={busy || limitReached} data-testid="try-again-button">
-                    Try again
-                  </button>
-                  <button type="button" className="btn-primary" disabled={busy || !selected}
-                    onClick={() => navigate(`/checkout/${selected.id}`)} data-testid="order-portrait-button">
-                    Order this portrait
-                  </button>
-                  <a href={selected?.download_url} download="petart-portrait.png"
-                    className={`btn-secondary ${busy ? 'pointer-events-none opacity-50' : ''}`}
-                    data-testid="download-preview">
-                    Download preview
-                  </a>
-                </div>
-                {limitReached && genError !== LIMIT_REACHED && <Alert kind="info" testId="limit-reached">{LIMIT_REACHED}</Alert>}
-                <VersionStrip portraits={portraits} selectedId={selected?.id} onSelect={setSelectedId} disabled={busy} />
-              </>
-            )}
-          </div>
-        </div>
+      <div className="mt-12 flex max-w-2xl flex-col gap-5">
+        <MessageAlert message={formError?.message || (missing ? PHOTO_MISSING : null)} tip={formError?.tip} testId="create-error" />
+        <UsageNotice usage={usage} limitError={limitError} signedIn={Boolean(session)} />
+        <Turnstile ref={turnstile} />
+        <Button size="lg" className="h-12 self-start px-6 text-base" disabled={!canCreate} onClick={handleCreate}
+          data-testid="create-portrait-button">
+          {starting && <Spinner />}
+          Create my portrait
+        </Button>
       </div>
     </div>
   );

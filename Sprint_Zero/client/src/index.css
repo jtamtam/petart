@@ -1,30 +1,122 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-/* PetArt palette: warm gallery neutrals, ink text, one oxblood accent, a touch of gilt. */
-@theme {
-  --color-ivory: #faf7f2;
-  --color-parchment: #f2ece2;
-  --color-linen: #e6ddcf;
-  --color-ink: #1c1917;
-  --color-stone: #6b635a;
-  --color-accent: #7a2e2a;
-  --color-accent-dark: #5e211e;
-  --color-gilt: #b08d57;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+/* No dark mode. shadcn's dark: styles only apply under a .dark class, which PetArt never sets,
+   so a system dark-mode setting can't change the site. */
+@custom-variant dark (&:is(.dark *));
+
+/* Fonts: self-hosted from src/assets/fonts (SIL Open Font License, see OFL.txt). */
+@font-face {
+  font-family: "Funnel Display";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url("./assets/fonts/funnel-display-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Funnel Display";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url("./assets/fonts/funnel-display-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Funnel Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url("./assets/fonts/funnel-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Funnel Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 800;
+  src: url("./assets/fonts/funnel-sans-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-html, body { background: var(--color-ivory); color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.01em; }
+@theme inline {
+  --font-heading: "Funnel Display", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
 
-/* Shared building blocks so pages stay short (Tailwind v4 custom utilities). */
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
-@utility btn-primary { @apply btn bg-ink text-ivory hover:bg-accent; }
-@utility btn-secondary { @apply btn border border-ink/20 bg-white text-ink hover:border-ink; }
-@utility btn-link { @apply text-sm font-medium text-accent underline-offset-4 hover:underline; }
-@utility card { @apply rounded-2xl border border-linen bg-white; }
-@utility field-label { @apply mb-1 block text-sm font-medium text-ink; }
-@utility field-input { @apply w-full rounded-lg border border-linen bg-white px-3 py-2.5 text-ink outline-none focus:border-ink disabled:bg-parchment/50; }
-@utility field-error { @apply mt-1 text-sm text-accent; }
-@utility eyebrow { @apply text-xs font-semibold uppercase tracking-[0.2em] text-gilt; }
+/*
+ * One look: black (#0A0A0A) on white, neutral greys for borders and muted text.
+ * No colour anywhere: the portraits themselves are black and white.
+ */
+:root {
+  --radius: 0.375rem;
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f5f5f5;
+  --muted-foreground: #595959;
+  --accent: #f0f0f0;
+  --accent-foreground: #0a0a0a;
+  --destructive: #0a0a0a; /* errors are marked by an icon and bold text, never by colour */
+  --border: #e0e0e0;
+  --input: #c4c4c4;
+  --ring: #8c8c8c;
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+}

@@ -1,5 +1,7 @@
 // Creates the PetArt tables (over DATABASE_URL) and the private "petart" storage bucket.
-// Run directly with `node migrate.js`; seed.js also calls migrate() first.
+// Runs every .sql file in migrations/ in name order (001, 002, 003, ...), all of them every time,
+// so each file must be safe to run many times.
+// Run directly with `npm run migrate`; seed.js also calls migrate() first.
 require('./env');
 const fs = require('fs');
 const path = require('path');
@@ -9,11 +11,15 @@ const { supabase } = require('./lib/supabase');
 const BUCKET = 'petart';
 
 async function migrate() {
-  const sql = fs.readFileSync(path.join(__dirname, 'migrations', '001_init.sql'), 'utf8');
+  const dir = path.join(__dirname, 'migrations');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
   const client = new Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
   await client.connect();
   try {
-    await client.query(sql);
+    for (const file of files) {
+      await client.query(fs.readFileSync(path.join(dir, file), 'utf8'));
+      console.log(`Applied ${file}.`);
+    }
     console.log('Database tables are ready.');
   } finally {
     await client.end();

@@ -1,27 +1,29 @@
+// /login — email and password through supabase-js. Claims guest history after every log-in.
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
+import FormField from '@/components/FormField.jsx';
+import MessageAlert from '@/components/MessageAlert.jsx';
+import { isEmail } from '@/lib/format.js';
 import { useSession } from './SessionProvider.jsx';
 import AuthLayout from './AuthLayout.jsx';
-import Field from '../components/Field.jsx';
-import Alert from '../components/Alert.jsx';
-import { isEmail } from '../components/validation.js';
+import ResendEmailButton from './ResendEmailButton.jsx';
 
-function friendlyError(err) {
-  if (/invalid login credentials/i.test(err?.message || '')) return 'Incorrect email or password';
-  if (/email not confirmed/i.test(err?.message || '')) return 'Please confirm your email before logging in.';
-  return err?.message || 'Something went wrong. Please try again.';
-}
+const notConfirmed = (err) => err?.code === 'email_not_confirmed' || /email not confirmed/i.test(err?.message || '');
+const badCredentials = (err) => err?.code === 'invalid_credentials' || /invalid login credentials/i.test(err?.message || '');
 
 export default function LoginPage() {
   const { session, signIn } = useSession();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from || '/account';
+  const from = location.state?.from || '/portraits';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
+  const [unconfirmed, setUnconfirmed] = useState(null); // the email waiting for confirmation
   const [submitting, setSubmitting] = useState(false);
 
   if (session && !submitting) return <Navigate to={from} replace />;
@@ -33,33 +35,47 @@ export default function LoginPage() {
     if (!password) next.password = 'Enter your password';
     setErrors(next);
     setFormError('');
+    setUnconfirmed(null);
     if (Object.keys(next).length) return;
 
     setSubmitting(true);
+    const address = email.trim().toLowerCase();
     try {
-      await signIn(email.trim(), password);
+      await signIn(address, password);
       navigate(from, { replace: true });
     } catch (err) {
-      setFormError(friendlyError(err));
+      if (notConfirmed(err)) setUnconfirmed(address);
+      else if (badCredentials(err)) setFormError('Incorrect email or password');
+      else setFormError(err?.message || 'Something went wrong. Please try again.');
       setSubmitting(false);
     }
   }
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Log in to see your portraits and orders.">
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
-        <Alert testId="login-error">{formError}</Alert>
-        <Field label="Email" name="email" type="email" autoComplete="email" testId="email-input"
+    <AuthLayout title="Log in" subtitle="See your portraits and orders.">
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+        <MessageAlert message={formError} testId="login-error" />
+        {unconfirmed && (
+          <MessageAlert message={`Please confirm your email first. We sent a link to ${unconfirmed}.`} kind="info" testId="login-unconfirmed">
+            <div className="mt-3">
+              <ResendEmailButton email={unconfirmed} />
+            </div>
+          </MessageAlert>
+        )}
+        <FormField label="Email" name="email" type="email" autoComplete="email" testId="email-input"
           value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
-        <Field label="Password" name="password" type="password" autoComplete="current-password" testId="password-input"
+        <FormField label="Password" name="password" type="password" autoComplete="current-password" testId="password-input"
           value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
-        <button type="submit" className="btn-primary w-full" disabled={submitting} data-testid="login-button">
+        <Button type="submit" size="lg" className="h-11" disabled={submitting} data-testid="login-button">
+          {submitting && <Spinner />}
           {submitting ? 'Logging in...' : 'Log in'}
-        </button>
+        </Button>
       </form>
-      <p className="mt-6 text-center text-sm text-stone">
+      <p className="mt-8 text-sm text-muted-foreground">
         New to PetArt?{' '}
-        <Link to="/signup" state={location.state} className="btn-link" data-testid="go-to-signup">Create an account</Link>
+        <Link to="/signup" state={location.state} className="text-foreground underline" data-testid="go-to-signup">
+          Create an account
+        </Link>
       </p>
     </AuthLayout>
   );

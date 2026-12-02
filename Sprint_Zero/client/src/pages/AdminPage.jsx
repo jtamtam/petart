@@ -1,31 +1,38 @@
-// /admin — owner-only list of every order, with "Resend email" for failed ones.
+// /admin — owner only: today's spend against the cap, and every order with "Resend email".
 import { useEffect, useState } from 'react';
-import { useApi } from '../api/client.js';
-import Alert from '../components/Alert.jsx';
-import Spinner from '../components/Spinner.jsx';
-import StatusBadge from '../components/StatusBadge.jsx';
-import { backgroundLabel, formatDate, sizeLabel } from '../components/validation.js';
+import MessageAlert from '@/components/MessageAlert.jsx';
+import PageLoading from '@/components/PageLoading.jsx';
+import SpendPanel from '@/components/admin/SpendPanel.jsx';
+import AdminOrdersTable from '@/components/admin/AdminOrdersTable.jsx';
+import { useApi } from '@/api/useApi.js';
 
 export default function AdminPage() {
   const api = useApi();
+  const [spend, setSpend] = useState(null);
   const [orders, setOrders] = useState(null);
-  const [error, setError] = useState(null); // { status, message }
+  const [error, setError] = useState(null);
   const [resending, setResending] = useState(null);
   const [rowErrors, setRowErrors] = useState({});
 
   useEffect(() => {
     let active = true;
-    api.listAdminOrders()
-      .then((d) => active && setOrders(d.orders))
-      .catch((err) => active && setError({ status: err.status, message: err.message }));
-    return () => { active = false; };
+    Promise.all([api.adminSpend(), api.adminOrders()])
+      .then(([s, o]) => {
+        if (!active) return;
+        setSpend(s.spend);
+        setOrders(o.orders);
+      })
+      .catch((err) => active && setError(err));
+    return () => {
+      active = false;
+    };
   }, [api]);
 
   async function resend(orderNumber) {
     setResending(orderNumber);
     setRowErrors((r) => ({ ...r, [orderNumber]: '' }));
     try {
-      const { order } = await api.resendOrderEmail(orderNumber);
+      const { order } = await api.adminResendEmail(orderNumber);
       setOrders((list) => list.map((o) => (o.order_number === orderNumber ? order : o)));
     } catch (err) {
       setRowErrors((r) => ({ ...r, [orderNumber]: err.message }));
@@ -36,59 +43,30 @@ export default function AdminPage() {
 
   if (error?.status === 403) {
     return (
-      <div className="mx-auto max-w-xl px-6 py-24 text-center" data-testid="not-authorised">
-        <h1 className="text-3xl">Not authorised</h1>
-        <p className="mt-3 text-stone">This page is only for the PetArt owner.</p>
+      <div className="mx-auto max-w-xl px-6 py-28" data-testid="not-authorised">
+        <h1 className="text-4xl font-medium">Not authorised</h1>
+        <p className="mt-4 text-muted-foreground">This page is only for the PetArt owner.</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-[1200px] px-6 py-14">
-      <p className="eyebrow">Admin</p>
-      <h1 className="mt-3 text-4xl tracking-tight">All orders</h1>
-      {error && <div className="mt-6"><Alert testId="admin-error">{error.message}</Alert></div>}
-      {!error && !orders && <Spinner label="Loading orders..." />}
-      {orders && orders.length === 0 && <p className="mt-6 text-stone" data-testid="no-admin-orders">No orders yet.</p>}
-      {orders && orders.length > 0 && (
-        <div className="card mt-8 overflow-x-auto">
-          <table className="w-full min-w-[960px] text-left text-sm" data-testid="admin-orders-table">
-            <thead className="border-b border-linen text-stone">
-              <tr>
-                {['Order', 'Date', 'Customer', 'Email', 'Size', 'Color', 'Status', 'Portrait', ''].map((h) => (
-                  <th key={h} className="p-4 font-medium">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {orders.map((o) => {
-                const failed = o.status === 'email_failed';
-                return (
-                  <tr key={o.order_number} data-testid={`admin-row-${o.order_number}`}
-                    className={`border-b border-linen align-top last:border-0 ${failed ? 'bg-accent/5' : ''}`}>
-                    <td className="p-4 font-medium">{o.order_number}</td>
-                    <td className="p-4">{formatDate(o.created_at)}</td>
-                    <td className="p-4">{o.customer.full_name}{o.is_guest && <span className="ml-2 text-xs text-stone">(guest)</span>}</td>
-                    <td className="p-4">{o.customer.email}</td>
-                    <td className="p-4">{sizeLabel(o.print_size)}</td>
-                    <td className="p-4">{backgroundLabel(o.background)}</td>
-                    <td className="p-4"><StatusBadge status={o.status} raw /></td>
-                    <td className="p-4"><a href={o.portrait.image_url} target="_blank" rel="noreferrer" className="btn-link">Full resolution</a></td>
-                    <td className="p-4">
-                      {failed && (
-                        <button type="button" className="btn-secondary px-4 py-2" disabled={resending === o.order_number}
-                          onClick={() => resend(o.order_number)} data-testid={`resend-${o.order_number}`}>
-                          {resending === o.order_number ? 'Sending...' : 'Resend email'}
-                        </button>
-                      )}
-                      {rowErrors[o.order_number] && <p className="field-error max-w-[200px]">{rowErrors[o.order_number]}</p>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+    <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+      <h1 className="text-4xl font-medium sm:text-5xl">Admin</h1>
+      {error && <MessageAlert message={error.message} className="mt-8" testId="admin-error" />}
+      {!error && !orders && <PageLoading label="Loading..." />}
+      {spend && <div className="mt-10 max-w-xl"><SpendPanel spend={spend} /></div>}
+      {orders && (
+        <section className="mt-16">
+          <h2 className="text-2xl font-medium">Orders</h2>
+          {orders.length === 0 ? (
+            <p className="mt-6 text-muted-foreground" data-testid="no-admin-orders">No orders yet.</p>
+          ) : (
+            <div className="mt-6 overflow-x-auto">
+              <AdminOrdersTable orders={orders} resending={resending} rowErrors={rowErrors} onResend={resend} />
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

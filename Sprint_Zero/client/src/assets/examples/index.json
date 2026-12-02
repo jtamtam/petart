@@ -1,0 +1,54 @@
+{
+  "examples": [
+    {
+      "dog": "A",
+      "file": "A.webp",
+      "placeholder": false
+    },
+    {
+      "dog": "B",
+      "file": "B.webp",
+      "placeholder": false
+    },
+    {
+      "dog": "C",
+      "file": "C.webp",
+      "placeholder": false
+    },
+    {
+      "dog": "D",
+      "file": "D.webp",
+      "placeholder": false
+    },
+    {
+      "dog": "E",
+      "file": "E.webp",
+      "placeholder": false
+    },
+    {
+      "dog": "F",
+      "file": "F.webp",
+      "placeholder": false
+    },
+    {
+      "dog": "G",
+      "file": "G.webp",
+      "placeholder": false
+    },
+    {
+      "dog": "H",
+      "file": "H.webp",
+      "placeholder": false
+    },
+    {
+      "dog": "I",
+      "file": "I.webp",
+      "placeholder": false
+    },
+    {
+      "dog": "J",
+      "file": "J.webp",
+      "placeholder": false
+    }
+  ]
+}

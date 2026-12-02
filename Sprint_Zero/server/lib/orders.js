@@ -2,8 +2,8 @@
 const { supabase } = require('./supabase');
 const { sendOrderEmail } = require('./email');
 
-// Orders always come back with their portrait's storage path joined in.
-const ORDER_SELECT = '*, portraits(id, storage_path)';
+// Orders always come back with their portrait joined in (v1 painted image path, v2 photo id).
+const ORDER_SELECT = '*, portraits(id, storage_path, photo_id)';
 
 // Sends the owner email and records the result. Returns the updated row.
 // Throws only if `throwOnFailure` is set (used by the admin resend route).
@@ -11,7 +11,7 @@ async function emailOrder(row, { throwOnFailure = false } = {}) {
   let status = 'emailed';
   let emailError = null;
   try {
-    await sendOrderEmail(row, row.portraits.storage_path);
+    await sendOrderEmail(row);
   } catch (err) {
     console.error(`Order email failed for ${row.order_number}:`, err.message);
     if (throwOnFailure) throw err;

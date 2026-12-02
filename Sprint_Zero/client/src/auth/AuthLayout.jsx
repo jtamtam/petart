@@ -1,12 +1,10 @@
-// Centered card used by the login and signup pages.
+// Narrow centred column used by the log-in, sign-up and callback pages.
 export default function AuthLayout({ title, subtitle, children }) {
   return (
-    <div className="mx-auto max-w-md px-6 py-20">
-      <div className="card p-8 sm:p-10">
-        <h1 className="text-3xl text-ink">{title}</h1>
-        {subtitle && <p className="mt-2 text-stone">{subtitle}</p>}
-        <div className="mt-8">{children}</div>
-      </div>
+    <div className="mx-auto w-full max-w-sm px-6 py-20 sm:py-28">
+      <h1 className="text-4xl font-medium">{title}</h1>
+      {subtitle && <p className="mt-3 text-muted-foreground">{subtitle}</p>}
+      <div className="mt-10">{children}</div>
     </div>
   );
 }

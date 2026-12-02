@@ -1,72 +1,114 @@
-// Database-backed rate limits (table rate_limit_events), so they survive restarts.
-// Subjects: "user:<id>" for signed-in callers, "ip:<req.ip>" for guests.
+// Database-backed limits (table rate_limit_events), so they survive restarts.
+// Photo checks (kind 'check'): 30 an hour per main subject, 60 an hour per IP.
+// Portraits (kind 'generate'), rolling 24 hours:
+//   guests: guest:<id> up to GUEST_DAILY_LIMIT and ip:<ip> up to GUEST_IP_DAILY_LIMIT
+//   users:  email:<normalised> up to VERIFIED_DAILY_LIMIT (verified) or GUEST_DAILY_LIMIT
 const { supabase } = require('./supabase');
 const { ApiError } = require('./errors');
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
+const num = (name, fallback) => Number(process.env[name] || fallback);
 
-const LIMITS = {
-  check: {
-    guest: [{ window: HOUR, max: 20 }],
-    user: [{ window: HOUR, max: 20 }],
-  },
-  generate: {
-    guest: [{ window: HOUR, max: 5 }, { window: DAY, max: 15 }],
-    user: [{ window: HOUR, max: 10 }, { window: DAY, max: 30 }],
-  },
-};
-
-const MESSAGES = {
-  guest: "You've reached the limit for now — try again later, or sign up for more.",
-  userHour: "You've reached the limit for now — try again later.",
-  userDay: "You've reached today's limit — try again tomorrow.",
-};
-
-function subjectFor(req) {
-  return req.caller.type === 'user' ? `user:${req.caller.id}` : `ip:${req.ip}`;
+async function countSince(kind, subject, windowSeconds) {
+  const now = Date.now();
+  const { data, count, error } = await supabase.from('rate_limit_events')
+    .select('created_at', { count: 'exact' })
+    .eq('kind', kind).eq('subject', subject)
+    .gte('created_at', new Date(now - windowSeconds * 1000).toISOString())
+    .order('created_at', { ascending: true }).limit(1);
+  if (error) throw new Error(error.message);
+  // When the oldest counted event leaves the window.
+  const retry = data.length
+    ? Math.min(windowSeconds, Math.max(1, Math.ceil((new Date(data[0].created_at).getTime() + windowSeconds * 1000 - now) / 1000)))
+    : null;
+  return { count, retry };
 }
 
-// Throws 429 if the caller is over any window for this kind. Otherwise records
-// an event and returns its id, so a failed OpenAI call can give it back (release).
-async function consume(kind, req) {
-  const subject = subjectFor(req);
-  const callerType = req.caller.type;
-  const now = Date.now();
+async function insertEvents(kind, subjects) {
+  const { data, error } = await supabase.from('rate_limit_events')
+    .insert(subjects.map((subject) => ({ kind, subject }))).select('id');
+  if (error) throw new Error(error.message);
+  return data.map((row) => row.id);
+}
 
-  for (const { window, max } of LIMITS[kind][callerType]) {
-    const since = new Date(now - window * 1000).toISOString();
-    const { data, count, error } = await supabase
-      .from('rate_limit_events')
-      .select('created_at', { count: 'exact' })
-      .eq('kind', kind)
-      .eq('subject', subject)
-      .gte('created_at', since)
-      .order('created_at', { ascending: true })
-      .limit(1);
-    if (error) throw error;
+async function release(ids) {
+  const list = (Array.isArray(ids) ? ids : [ids]).filter(Boolean);
+  if (!list.length) return;
+  const { error } = await supabase.from('rate_limit_events').delete().in('id', list);
+  if (error) console.error('Could not release rate limit events:', error.message);
+}
 
+// --- Photo checks ------------------------------------------------------------------------------
+async function consumePhotoCheck(caller, ip) {
+  const checks = [
+    { subject: caller.subject, max: 30 },
+    { subject: `ip:${ip}`, max: 60 },
+  ];
+  for (const { subject, max } of checks) {
+    const { count, retry } = await countSince('check', subject, HOUR);
     if (count >= max) {
-      const oldest = new Date(data[0].created_at).getTime();
-      const retry = Math.min(window, Math.max(1, Math.ceil((oldest + window * 1000 - now) / 1000)));
-      const message = callerType === 'guest' ? MESSAGES.guest : window === DAY ? MESSAGES.userDay : MESSAGES.userHour;
-      throw new ApiError(429, 'rate_limited', message, { retry_after_seconds: retry });
+      throw new ApiError(429, 'rate_limited',
+        "You've checked a lot of photos in the last hour. Please wait a little and try again.",
+        { retry_after_seconds: retry });
     }
   }
-
-  const { data, error } = await supabase
-    .from('rate_limit_events')
-    .insert({ kind, subject })
-    .select('id')
-    .single();
-  if (error) throw error;
-  return data.id;
+  return insertEvents('check', checks.map((c) => c.subject));
 }
 
-async function release(eventId) {
-  if (!eventId) return;
-  const { error } = await supabase.from('rate_limit_events').delete().eq('id', eventId);
-  if (error) console.error('Could not release rate limit event:', error.message);
+// --- Portraits ---------------------------------------------------------------------------------
+// The usage object for GET /api/usage and POST /api/portraits.
+async function usage(caller, tier, ip) {
+  const limit = caller.type === 'user' && tier === 'verified' ? num('VERIFIED_DAILY_LIMIT', 8) : num('GUEST_DAILY_LIMIT', 4);
+  const main = await countSince('generate', caller.subject, DAY);
+  const result = { tier, daily_limit: limit, used: main.count, remaining: Math.max(0, limit - main.count), retry_after_seconds: null, limited_by: null };
+
+  if (main.count >= limit) {
+    return { ...result, remaining: 0, retry_after_seconds: main.retry, limited_by: 'daily_limit' };
+  }
+  if (caller.type === 'guest') {
+    const net = await countSince('generate', `ip:${ip}`, DAY);
+    if (net.count >= num('GUEST_IP_DAILY_LIMIT', 4)) {
+      return { ...result, remaining: 0, retry_after_seconds: net.retry, limited_by: 'network_limit' };
+    }
+  }
+  return result;
 }
 
-module.exports = { consume, release };
+function limitError(u) {
+  if (u.limited_by === 'network_limit') {
+    return new ApiError(429, 'network_limit_reached',
+      'Lots of portraits have been made from this network today. Create a free account, or come back later.',
+      { retry_after_seconds: u.retry_after_seconds });
+  }
+  const message = u.tier === 'verified'
+    ? `You've made ${u.daily_limit} portraits today. Come back later for more.`
+    : `You've made ${u.daily_limit} portraits today. Create a free account for ${num('VERIFIED_DAILY_LIMIT', 8)} a day, or come back later.`;
+  return new ApiError(429, 'daily_limit_reached', message, { tier: u.tier, limit: u.daily_limit, retry_after_seconds: u.retry_after_seconds });
+}
+
+// Throws 429 if the caller can't start a portrait now. Records nothing.
+async function assertCanGenerate(caller, tier, ip) {
+  const u = await usage(caller, tier, ip);
+  if (u.limited_by) throw limitError(u);
+  return u;
+}
+
+// One lock for "check again, then record", so parallel requests can't both slip under a limit.
+let lock = Promise.resolve();
+function exclusively(fn) {
+  const result = lock.then(fn, fn);
+  lock = result.catch(() => {});
+  return result;
+}
+
+// Checks the limits once more and records the generation event(s). Returns their ids.
+function recordGeneration(caller, tier, ip) {
+  return exclusively(async () => {
+    await assertCanGenerate(caller, tier, ip);
+    const subjects = caller.type === 'guest' ? [caller.subject, `ip:${ip}`] : [caller.subject];
+    return insertEvents('generate', subjects);
+  });
+}
+
+module.exports = { consumePhotoCheck, usage, assertCanGenerate, recordGeneration, release };

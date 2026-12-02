@@ -1,0 +1,6 @@
+// Debug view: the inspection's points drawn on a generated picture. Usage: node dbg.mjs out/n3/B-openai
+import fs from 'node:fs'; import sharp from 'sharp';
+const dir = process.argv[2], m = JSON.parse(fs.readFileSync(dir + '/marks.json', 'utf8'));
+const dot = (p, c, t) => p ? `<circle cx="${p.x}" cy="${Math.min(p.y, m.height - 8)}" r="${m.width / 190}" fill="none" stroke="${c}" stroke-width="${m.width / 500}"/><text x="${p.x + 12}" y="${Math.min(p.y, m.height - 8) - 8}" fill="${c}" font-size="${m.width / 70}" font-family="Helvetica">${t}</text>` : '';
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${m.width}" height="${m.height}">${dot(m.left_pupil, '#0f0', '')}${dot(m.right_pupil, '#0f0', '')}${dot(m.nose_centre, '#0f0', '')}${['left', 'right'].map((s) => dot(m[s + '_cheek_top'], '#f33', 'cheek top') + dot(m[s + '_jaw_exit'], '#fa0', 'jaw exit') + dot(m[s + '_ear_bottom'], '#3af', 'ear bottom')).join('')}<text x="20" y="40" fill="#fff" font-size="26" font-family="Helvetica">neck seen: L ${m.left_neck_visible} R ${m.right_neck_visible}</text></svg>`;
+await sharp(dir + '/raw.png').linear(1.5, 25).composite([{ input: Buffer.from(svg) }]).resize(1536).jpeg({ quality: 85 }).toFile(dir + '/marks-debug.jpg');

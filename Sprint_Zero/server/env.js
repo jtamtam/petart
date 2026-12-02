@@ -3,9 +3,11 @@
 const fs = require('fs');
 const path = require('path');
 
+// GEMINI_API_KEY is required even with PORTRAIT_ENGINE=stub, so a stubbed setup can't hide a
+// missing key until the first real portrait.
 const REQUIRED = [
   'SUPABASE_URL', 'SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_SECRET_KEY', 'DATABASE_URL',
-  'OPENAI_API_KEY', 'RESEND_API_KEY', 'ORDER_NOTIFY_EMAIL', 'ADMIN_EMAIL',
+  'GEMINI_API_KEY', 'OPENAI_API_KEY', 'RESEND_API_KEY', 'ORDER_NOTIFY_EMAIL', 'ADMIN_EMAIL', 'TURNSTILE_SECRET_KEY',
 ];
 
 const serverEnv = path.join(__dirname, '.env');
@@ -35,3 +37,4 @@ if (missing.length) {
 }
 
 process.env.SUPABASE_URL = process.env.SUPABASE_URL.replace(/\/+$/, '');
+process.env.CLIENT_URL = (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/+$/, '');

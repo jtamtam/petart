@@ -1,0 +1,11 @@
+{
+  "name": "petart-portrait-experiments",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway scripts for the PetArt portrait pipeline. Not part of the app.",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "openai": "^7.65.0",
+    "sharp": "^0.34.0"
+  }
+}

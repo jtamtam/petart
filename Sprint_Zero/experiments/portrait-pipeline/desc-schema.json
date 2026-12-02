@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "same_dog",
+    "breed",
+    "approx_age",
+    "coat",
+    "markings",
+    "eyes",
+    "nose",
+    "ears",
+    "ear_type",
+    "muzzle_and_head_shape",
+    "eye_expression"
+  ],
+  "properties": {
+    "same_dog": {
+      "type": "boolean",
+      "description": "True only if every photo shows the same individual dog (compare coat colour and markings, not just breed)."
+    },
+    "breed": {
+      "type": "string"
+    },
+    "approx_age": {
+      "type": "string"
+    },
+    "coat": {
+      "type": "string",
+      "description": "Colours, length and texture of the coat on the head."
+    },
+    "markings": {
+      "type": "string",
+      "description": "Every marking on the face and head with its exact location and shape, described from the dog's own left and right AND as seen by the viewer."
+    },
+    "eyes": {
+      "type": "string"
+    },
+    "nose": {
+      "type": "string"
+    },
+    "ears": {
+      "type": "string"
+    },
+    "ear_type": {
+      "type": "string",
+      "enum": [
+        "erect",
+        "semi-erect",
+        "rose",
+        "button",
+        "drop-short",
+        "drop-long"
+      ]
+    },
+    "muzzle_and_head_shape": {
+      "type": "string"
+    },
+    "eye_expression": {
+      "type": "string",
+      "description": "How this dog looks at its owner: brow position and wrinkles, eyelid shape, how much eye white shows, gaze intensity and mood. Base it on the photos where the dog looks at the camera."
+    }
+  }
+}
