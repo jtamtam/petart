@@ -52,7 +52,7 @@ const guest = { type: 'guest', guestId: 'g' };
 
 test('a ready portrait has the contract shape, with its photo tip', async () => {
   const p = await format.portrait(row(), guest, facts());
-  assert.deepEqual(Object.keys(p), ['id', 'status', 'image_url', 'width', 'height', 'photo_id', 'photo_available', 'ordered', 'failure', 'photo_tip', 'created_at', 'expires_at']);
+  assert.deepEqual(Object.keys(p), ['id', 'status', 'image_url', 'width', 'height', 'photo_id', 'photo_available', 'ordered', 'failure', 'photo_tip', 'step', 'created_at', 'expires_at']);
   assert.equal(p.image_url, 'https://signed/heads/a3d9.png');
   assert.equal(p.photo_id, PHOTO);
   assert.equal(p.photo_available, true);

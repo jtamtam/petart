@@ -38,6 +38,7 @@ Optional, with defaults:
 | `AI_STUB` | `false` | `true` makes the photo check answer without calling OpenAI (development and QA only) |
 | `GUEST_DAILY_LIMIT` | `4` | Portraits per guest id per 24 hours |
 | `GUEST_IP_DAILY_LIMIT` | `4` | Guest portraits per IP per 24 hours, across all browsers on it |
+| `LIMIT_EXEMPT_IPS` | empty | Comma-separated IPs with no daily portrait limit (the owner's). For them nothing is counted or recorded, and usage reports `used: 0`, `remaining` = the daily limit. Turnstile and the spending cap still apply. |
 | `VERIFIED_DAILY_LIMIT` | `8` | Portraits per confirmed account per 24 hours |
 | `DAILY_SPEND_CAP_USD` | `5` | Global actual AI spend (Google plus OpenAI) per UTC day |
 | `PORTRAIT_HOLD_USD` | `0.40` | What a running portrait holds against the cap: the most one portrait can cost (two pictures) |
@@ -272,6 +273,7 @@ The server decides, in this order: `inappropriate` true gives `inappropriate`; `
     "ordered": false,
     "failure": null,
     "photo_tip": null,
+    "step": "reading",
     "created_at": "2026-12-02T14:03:02Z",
     "expires_at": "2026-12-09T14:03:02Z"
   },
@@ -322,13 +324,14 @@ The server decides, in this order: `inappropriate` true gives `inappropriate`; `
     "ordered": false,
     "failure": null,
     "photo_tip": "Taken very close: a photo from a step back gives a truer portrait.",
+    "step": null,
     "created_at": "2026-12-02T14:03:02Z",
     "expires_at": "2026-12-09T14:03:02Z"
   }
 }
 ```
 **Errors:** `404` `{ "error": "not_found", "message": "Portrait not found." }`
-**Notes:** v1 portraits (`photo_id is null`) return 404 here, on the download and in `POST /api/orders`. `image_url`, `width`, `height` are `null` unless `ready`; `photo_tip` is `null` unless `ready` (see "Photo tips"). `expires_at` is `null` for signed-in users and for ordered portraits. `photo_available` is false if the photo no longer exists. A `failed` portrait is returned (so its page can say so), with `image_url` null.
+**Notes:** v1 portraits (`photo_id is null`) return 404 here, on the download and in `POST /api/orders`. `image_url`, `width`, `height` are `null` unless `ready`; `photo_tip` is `null` unless `ready` (see "Photo tips"). `step` is the stage a `generating` portrait has reached: `reading`, `studying`, `drawing`, `checking`, `redrawing` or `rechecking`, from the portrait function's `onStep` (photos, describe, draw N, check N), kept in server memory only; it is `null` when not generating, for the stub engine, and after a server restart. `expires_at` is `null` for signed-in users and for ordered portraits. `photo_available` is false if the photo no longer exists. A `failed` portrait is returned (so its page can say so), with `image_url` null.
 
 ---
 

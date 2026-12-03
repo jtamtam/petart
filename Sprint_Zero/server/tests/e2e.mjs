@@ -215,14 +215,23 @@ async function main() {
       // The click on the dot is outside the example, so rotation is not paused.
       return (idx === '6' && cur === 'true') || `index ${idx} aria-current ${cur}`;
     });
-    await attempt('hovering the example pauses the rotation (6 s, no change)', async () => {
+    await attempt('hovering the example does not stop the rotation (6 s, it moves on)', async () => {
       await page.getByTestId('landing-example').hover();
       const a = await page.getByTestId('landing-example').getAttribute('data-index');
-      const paused = await page.getByTestId('landing-example').getAttribute('data-paused');
       await sleep(6000);
       const b = await page.getByTestId('landing-example').getAttribute('data-index');
       await page.mouse.move(5, 800);
-      return (paused === 'true' && a === b) || `paused=${paused} ${a}->${b}`;
+      return a !== b || `still ${a} after 6 s`;
+    });
+    await attempt('the arrows step back and forward, and there is no pause button', async () => {
+      const at = async () => Number(await page.getByTestId('landing-example').getAttribute('data-index'));
+      const start = await at();
+      await page.getByTestId('landing-next').click();
+      const next = await at();
+      await page.getByTestId('landing-prev').click();
+      const back = await at();
+      const pause = await page.getByTestId('landing-pause').count();
+      return (next === (start + 1) % 10 && back === start && pause === 0) || JSON.stringify({ start, next, back, pause });
     });
     await attempt('leftover petart_colour and petart_theme are removed on load', async () => {
       await page.evaluate(() => { localStorage.setItem('petart_colour', 'green'); localStorage.setItem('petart_theme', 'red'); });
@@ -428,7 +437,7 @@ async function main() {
       const h = await page.getByTestId('portrait-generating').locator('h1').innerText();
       const bar = await page.getByRole('progressbar').count();
       await shot(page, '06-generating');
-      return (h === 'Creating your portrait... this takes one to two minutes' && bar >= 1) || JSON.stringify({ h, bar });
+      return (h === 'Creating your portrait' && bar >= 1) || JSON.stringify({ h, bar });
     });
     await attempt('reload during generation keeps the progress state, then the portrait appears', async () => {
       await page.reload();

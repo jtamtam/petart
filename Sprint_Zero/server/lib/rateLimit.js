@@ -3,12 +3,20 @@
 // Portraits (kind 'generate'), rolling 24 hours:
 //   guests: guest:<id> up to GUEST_DAILY_LIMIT and ip:<ip> up to GUEST_IP_DAILY_LIMIT
 //   users:  email:<normalised> up to VERIFIED_DAILY_LIMIT (verified) or GUEST_DAILY_LIMIT
+// IPs listed in LIMIT_EXEMPT_IPS (comma-separated, e.g. the owner's) have no daily portrait limit:
+// nothing is counted or recorded for them. Turnstile and the global spending cap still apply.
 const { supabase } = require('./supabase');
 const { ApiError } = require('./errors');
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
 const num = (name, fallback) => Number(process.env[name] || fallback);
+
+const plainIp = (ip) => String(ip || '').replace(/^::ffff:/, '');
+function isExempt(ip) {
+  const list = String(process.env.LIMIT_EXEMPT_IPS || '').split(',').map((x) => plainIp(x.trim())).filter(Boolean);
+  return list.includes(plainIp(ip));
+}
 
 async function countSince(kind, subject, windowSeconds) {
   const now = Date.now();
@@ -60,6 +68,9 @@ async function consumePhotoCheck(caller, ip) {
 // The usage object for GET /api/usage and POST /api/portraits.
 async function usage(caller, tier, ip) {
   const limit = caller.type === 'user' && tier === 'verified' ? num('VERIFIED_DAILY_LIMIT', 8) : num('GUEST_DAILY_LIMIT', 4);
+  if (isExempt(ip)) {
+    return { tier, daily_limit: limit, used: 0, remaining: limit, retry_after_seconds: null, limited_by: null };
+  }
   const main = await countSince('generate', caller.subject, DAY);
   const result = { tier, daily_limit: limit, used: main.count, remaining: Math.max(0, limit - main.count), retry_after_seconds: null, limited_by: null };
 
@@ -106,9 +117,10 @@ function exclusively(fn) {
 function recordGeneration(caller, tier, ip) {
   return exclusively(async () => {
     await assertCanGenerate(caller, tier, ip);
+    if (isExempt(ip)) return [];
     const subjects = caller.type === 'guest' ? [caller.subject, `ip:${ip}`] : [caller.subject];
     return insertEvents('generate', subjects);
   });
 }
 
-module.exports = { consumePhotoCheck, usage, assertCanGenerate, recordGeneration, release };
+module.exports = { consumePhotoCheck, isExempt, usage, assertCanGenerate, recordGeneration, release };

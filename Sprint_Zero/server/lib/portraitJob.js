@@ -16,7 +16,11 @@ const engine = require('./portraitEngine');
 const rateLimit = require('./rateLimit');
 const { MODELS } = require('../prompts/noir-v3');
 
-const running = new Set(); // portrait ids with a job in this process
+// Portrait ids with a job in this process, and the stage each one has reached. The stage is
+// shown on the portrait page while it waits (GET /api/portraits/:id `step`); it lives only in
+// memory, since a restart fails every portrait that was still generating anyway.
+const running = new Map();
+const STEPS = { photos: 'reading', describe: 'studying', 'draw 1': 'drawing', 'check 1': 'checking', 'draw 2': 'redrawing', 'check 2': 'rechecking' };
 const today = () => new Date().toISOString().slice(0, 10);
 const log = (portrait, text) => console.log(`[portrait ${portrait.id}] ${text}`);
 
@@ -35,7 +39,12 @@ async function loadPhoto(photoId) {
 // if a later step fails.
 async function work(portrait, photoId, outcome) {
   const photo = await loadPhoto(photoId);
-  const made = await engine.makePortrait(photo, { onStep: (step) => log(portrait, step) });
+  const made = await engine.makePortrait(photo, {
+    onStep: (step) => {
+      log(portrait, step);
+      if (STEPS[step] && running.has(portrait.id)) running.set(portrait.id, STEPS[step]);
+    },
+  });
   outcome.made = made;
   const headPath = `heads/${portrait.id}.png`;
   await storage.put(headPath, made.png, 'image/png', { upsert: true });
@@ -95,7 +104,7 @@ async function recordCost(portrait, outcome, tally) {
 // Starts the job and returns its promise at once (the route doesn't wait; tests do).
 // photoId: the portrait's photo. hold: the spend hold from spendCap.gate (null for the stub).
 function start({ portrait, photoId, eventIds, hold }) {
-  running.add(portrait.id);
+  running.set(portrait.id, 'reading');
   const tally = googleMeter.newTally();
   const outcome = { made: null };
   const t0 = Date.now();
@@ -118,5 +127,6 @@ function start({ portrait, photoId, eventIds, hold }) {
 }
 
 const isRunning = (id) => running.has(id);
+const stepOf = (id) => running.get(id) || null;
 
-module.exports = { start, isRunning };
+module.exports = { start, isRunning, stepOf };

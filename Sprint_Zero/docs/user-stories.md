@@ -105,7 +105,7 @@ Wherever a portrait is shown, it sits in a 3:2 frame whose background is black `
 
 **Acceptance criteria:**
 
-- Given an accepted photo and portraits left today, when I click "Create my portrait", then the Turnstile check runs (usually invisible), and I'm taken to `/portraits/:id`, which shows "Creating your portrait... this takes one to two minutes" and a progress bar.
+- Given an accepted photo and portraits left today, when I click "Create my portrait", then the Turnstile check runs (usually invisible), and I'm taken to `/portraits/:id`, which shows "Creating your portrait", "This takes one to two minutes. You can stay on this page, or come back to it from My portraits.", a progress bar with the time so far, and the stage it has reached: "Reading your photo", "Studying your dog's face", "Drawing the portrait", "Checking the likeness" (plus "Redrawing for a closer likeness" and "Checking the likeness again" when it redraws). Done stages are ticked and the current one spins, so it never looks stuck.
 - Given I reload `/portraits/:id` during generation, then the progress state is still shown and the portrait appears when ready.
 - Given generation succeeds, then the finished portrait appears in the 3:2 frame, with "Try again", "Use a different photo", "Download" and "Order this print".
 - Given the portrait function found the photo was taken very close, from above or from the side, then below the portrait I see the matching tip from the contract (for example "Taken very close: a photo from a step back gives a truer portrait."). Given none of these, no tip is shown.
@@ -216,7 +216,7 @@ Wherever a portrait is shown, it sits in a 3:2 frame whose background is black `
 
 - Given I open `/`, then the first screen shows a large example portrait in the 3:2 frame, a one-line promise, and a "Create your portrait" button.
 - Given I wait, then every 5 seconds the example cross-fades to the next of the owner's ten test dogs, and after the last it starts again. Small dots below the frame show which dog is showing, and clicking a dot jumps to it.
-- Given I hover over or tap the example, then the rotation pauses. Given my system asks for reduced motion, then it doesn't rotate on its own.
+- Given the landing page, then the examples keep rolling every 5 seconds whatever the mouse does. Under the frame I can go to the previous or next example with arrow buttons, jump to one with the dots, swipe on a phone, or use the keyboard arrows; each step restarts the 5 seconds. There is no pause button. With reduced motion asked for, the examples still change but without the fade.
 - The first example loads with the page and the rest preload right after, so nothing waits on the network.
 - Below it, three short steps ("Add a photo", "We make the portrait", "Order a print") and nothing else that isn't needed.
 

@@ -4,6 +4,7 @@ const { supabase } = require('./supabase');
 const storage = require('./storage');
 const { scopeToCaller, GUEST_DAYS } = require('./auth');
 const { photoTipFor } = require('./photoTips');
+const { stepOf } = require('./portraitJob');
 
 const iso = (t) => new Date(t).toISOString();
 
@@ -53,6 +54,7 @@ async function portrait(row, caller, facts) {
     ordered,
     failure: row.status === 'failed' ? 'generation_failed' : null,
     photo_tip: ready ? photoTipFor(row.metadata) : null,
+    step: row.status === 'generating' ? stepOf(row.id) : null,
     created_at: iso(row.created_at),
     expires_at: expires,
   };

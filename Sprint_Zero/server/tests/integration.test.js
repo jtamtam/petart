@@ -378,7 +378,7 @@ async function main() {
   check('happy path -> 202 portrait generating + usage', r.status === 202 && p1 && p1.status === 'generating' && p1.image_url === null
     && p1.width === null && p1.height === null && p1.photo_id === rex1.id && p1.photo_available === true
     && p1.ordered === false && p1.failure === null && p1.photo_tip === null && Date.parse(p1.expires_at) - created1 === 7 * 86400 * 1000
-    && Object.keys(p1).join() === 'id,status,image_url,width,height,photo_id,photo_available,ordered,failure,photo_tip,created_at,expires_at'
+    && Object.keys(p1).join() === 'id,status,image_url,width,height,photo_id,photo_available,ordered,failure,photo_tip,step,created_at,expires_at'
     && r.data.usage && r.data.usage.used === 1 && r.data.usage.remaining === 3 && r.data.usage.tier === 'guest' && noOwnerIds(r.data),
   `${r.status} ${show(r.data)}`);
   const p1Row = p1 && (await q('select photo_id, photo_ids from portraits where id = $1', [p1.id]))[0];
